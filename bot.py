@@ -7,7 +7,7 @@ INSTANCE_URL = "https://pokeski.fd-sns.com"
 API_TOKEN = os.environ.get("MISSKEY_TOKEN")
 
 def post_request(endpoint, payload):
-    url = f"https://pokeski.fd-sns.com//api/{endpoint}"
+    url = f"{INSTANCE_URL}/api/{endpoint}"
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
