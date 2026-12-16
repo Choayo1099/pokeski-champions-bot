@@ -3,15 +3,18 @@ import json
 import random
 import urllib.request
 
-INSTANCE_URL = "https://pokeski.fd-sns.com/"
+INSTANCE_URL = "https://pokeski.fd-sns.com"
 API_TOKEN = os.environ.get("MISSKEY_TOKEN")
 
 def post_request(endpoint, payload):
-    url = f"{INSTANCE_URL}/api/{endpoint}"
+    url = f"https://pokeski.fd-sns.com//api/{endpoint}"
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "PokeskiChampionsBot/1.0"
+        },
         method="POST"
     )
     with urllib.request.urlopen(req) as res:
@@ -30,7 +33,6 @@ def get_recent_posted_names(my_id, limit=50):
         text = note.get("text") or ""
         for line in text.splitlines():
             if line.startswith("【ポケチャン育成論】"):
-                # 「【ポケチャン育成論】ポケモン名（カテゴリ）」から名前を抽出
                 part = line.replace("【ポケチャン育成論】", "").strip()
                 name = part.split("（")[0].strip()
                 posted.append(name)
@@ -61,7 +63,6 @@ def main():
     me = post_request("i", {"i": API_TOKEN})
     recent_names = get_recent_posted_names(me["id"], limit=60)
 
-    # 直近に投稿していないポケモンを優先して抽出
     candidates = [b for b in builds if b["name"] not in recent_names]
     if not candidates:
         candidates = builds
