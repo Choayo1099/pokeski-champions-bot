@@ -18,24 +18,6 @@ def post_request(endpoint, payload):
         res.raise_for_status()
     return res.json()
 
-def get_recent_posted_names(my_id, limit=50):
-    notes = post_request("users/notes", {
-        "i": API_TOKEN,
-        "userId": my_id,
-        "limit": limit,
-        "includeReplies": False,
-        "includeMyRenotes": False
-    })
-    posted = []
-    for note in notes:
-        text = note.get("text") or ""
-        for line in text.splitlines():
-            if line.startswith("【ポケチャン育成論】"):
-                part = line.replace("【ポケチャン育成論】", "").strip()
-                name = part.split("（")[0].strip()
-                posted.append(name)
-    return posted
-
 def format_note(build):
     moves_text = "\n".join([f"{i+1}. {m}" for i, m in enumerate(build["moves"])])
     return (
@@ -58,14 +40,7 @@ def main():
     with open("builds.json", "r", encoding="utf-8") as f:
         builds = json.load(f)
 
-    me = post_request("i", {"i": API_TOKEN})
-    recent_names = get_recent_posted_names(me["id"], limit=60)
-
-    candidates = [b for b in builds if b["name"] not in recent_names]
-    if not candidates:
-        candidates = builds
-
-    selected = random.choice(candidates)
+    selected = random.choice(builds)
     note_text = format_note(selected)
 
     post_request("notes/create", {
