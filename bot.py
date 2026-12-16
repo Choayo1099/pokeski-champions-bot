@@ -1,24 +1,22 @@
 import os
 import json
 import random
-import urllib.request
+import requests
 
 INSTANCE_URL = "https://pokeski.fd-sns.com"
 API_TOKEN = os.environ.get("MISSKEY_TOKEN")
 
 def post_request(endpoint, payload):
     url = f"{INSTANCE_URL}/api/{endpoint}"
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "User-Agent": "PokeskiChampionsBot/1.0"
-        },
-        method="POST"
-    )
-    with urllib.request.urlopen(req) as res:
-        return json.loads(res.read().decode("utf-8"))
+    headers = {
+        "Content-Type": "application/json",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    }
+    res = requests.post(url, json=payload, headers=headers, timeout=30)
+    if not res.ok:
+        print(f"Error {res.status_code} on {url}: {res.text}")
+        res.raise_for_status()
+    return res.json()
 
 def get_recent_posted_names(my_id, limit=50):
     notes = post_request("users/notes", {
