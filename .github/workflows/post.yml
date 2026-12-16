@@ -1,0 +1,25 @@
+name: Post Champions Build
+
+on:
+  schedule:
+    - cron: '12 23 * * *' # JST 08:12
+    - cron: '24 3 * * *'  # JST 12:24
+    - cron: '18 12 * * *' # JST 21:18
+  workflow_dispatch: # 手動テスト実行用
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Run bot
+        env:
+          MISSKEY_TOKEN: ${{ secrets.MISSKEY_TOKEN }}
+        run: python bot.py
