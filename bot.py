@@ -4,7 +4,7 @@ import json
 import random
 import requests
 
-INSTANCE_URL = "https://pokeski.fd-sns.com/"
+INSTANCE_URL = "https://pokeski.fd-sns.com"
 API_TOKEN = os.environ.get("MISSKEY_TOKEN")
 
 def post_request(endpoint, payload):
