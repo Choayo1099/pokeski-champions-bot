@@ -1,9 +1,10 @@
 import os
+import glob
 import json
 import random
 import requests
 
-INSTANCE_URL = "https://pokeski.fd-sns.com"
+INSTANCE_URL = "https://pokeski.fd-sns.com/"
 API_TOKEN = os.environ.get("MISSKEY_TOKEN")
 
 def post_request(endpoint, payload):
@@ -17,6 +18,18 @@ def post_request(endpoint, payload):
         print(f"Error {res.status_code} on {url}: {res.text}")
         res.raise_for_status()
     return res.json()
+
+def load_all_builds():
+    all_builds = []
+    files = sorted(glob.glob("builds_*.json"))
+    if not files:
+        raise FileNotFoundError("builds_*.json ファイルが1つも見つかりません。")
+    for file_path in files:
+        with open(file_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            all_builds.extend(data)
+            print(f"読み込み完了: {file_path} ({len(data)}件)")
+    return all_builds
 
 def format_note(build):
     moves_text = "\n".join([f"{i+1}. {m}" for i, m in enumerate(build["moves"])])
@@ -37,9 +50,7 @@ def main():
     if not API_TOKEN:
         raise ValueError("MISSKEY_TOKEN が設定されていません。")
 
-    with open("builds.json", "r", encoding="utf-8") as f:
-        builds = json.load(f)
-
+    builds = load_all_builds()
     selected = random.choice(builds)
     note_text = format_note(selected)
 
@@ -48,7 +59,7 @@ def main():
         "visibility": "public",
         "text": note_text
     })
-    print(f"投稿完了: {selected['name']}")
+    print(f"投稿完了: {selected['name']} (全{len(builds)}匹中)")
 
 if __name__ == "__main__":
     main()
